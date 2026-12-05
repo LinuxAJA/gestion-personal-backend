@@ -1,0 +1,20 @@
+{
+  "name": "gestion-personal-reportes",
+  "version": "1.0.0",
+  "description": "Generar el PDF con los datos que entrega gestión de personal.",
+  "homepage": "https://github.com/LinuxAJA/gestion-personal-backend#readme",
+  "bugs": {
+    "url": "https://github.com/LinuxAJA/gestion-personal-backend/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LinuxAJA/gestion-personal-backend.git"
+  },
+  "license": "ISC",
+  "author": "LinuxAJA",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  }
+}
