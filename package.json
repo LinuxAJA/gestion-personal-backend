@@ -1,9 +1,10 @@
 {
-  "name": "gestion-personal-backend",
+  "name": "gestion-personal-autenticacion",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "src/server.js",
   "scripts": {
+    "start": "node src/server.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
@@ -17,5 +18,8 @@
   "bugs": {
     "url": "https://github.com/LinuxAJA/gestion-personal-backend/issues"
   },
-  "homepage": "https://github.com/LinuxAJA/gestion-personal-backend#readme"
+  "homepage": "https://github.com/LinuxAJA/gestion-personal-backend#readme",
+  "dependencies": {
+    "postgres": "^4.2.0"
+  }
 }
