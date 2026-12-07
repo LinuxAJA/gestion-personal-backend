@@ -1,14 +1,8 @@
 import { Router } from "express";
-import { checkDatabase } from "../controllers/health.controller";
+import { healthController } from "../controllers/health.controller.js";
+import { asyncHandler } from "../utils/async-handler.js";
 
 const router = Router();
-
-router.get("/", (res, req) => {
-    res.status(200).json({
-        status: "ok"
-    });
-})
-
-router.get("/db", checkDatabase);
-
+router.get("/", healthController.basic);
+router.get("/db", asyncHandler(healthController.database));
 export default router;
