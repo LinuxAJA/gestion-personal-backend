@@ -1,0 +1,15 @@
+import {env} from '../config/env.js';
+import {HttpError} from '../utils/http-error.js';
+import {AuthModel} from '../models/auth.model.js';
+import {challenge} from '../utils/crypto.js';
+async function request(url,options={}){try{const r=await fetch(url,{...options,signal:AbortSignal.timeout(20000),redirect:'error'});if(!r.ok)throw Error();return await r.json();}catch{throw new HttpError(502,'No fue posible validar la identidad con el proveedor.');}}
+function profile(external,email,name,trusted){if(typeof external!=='string'||!external||external.length>255||!email)throw new HttpError(400,'El proveedor no entregó una identidad o correo válido.');return {external,correo:AuthModel.correo(email),nombre:AuthModel.nombre(name),trusted};}
+export class GoogleAdapter {
+ authorization(state,verifier){const u=new URL('https://accounts.google.com/o/oauth2/v2/auth');u.search=new URLSearchParams({client_id:env.GOOGLE_CLIENT_ID,redirect_uri:env.GOOGLE_CALLBACK_URL,response_type:'code',scope:'openid email profile',state,code_challenge:challenge(verifier),code_challenge_method:'S256'});return u.href;}
+ async authenticate(code,verifier){const token=await request('https://oauth2.googleapis.com/token',{method:'POST',body:new URLSearchParams({code,client_id:env.GOOGLE_CLIENT_ID,client_secret:env.GOOGLE_CLIENT_SECRET,redirect_uri:env.GOOGLE_CALLBACK_URL,grant_type:'authorization_code',code_verifier:verifier})});if(!token.access_token)throw new HttpError(502,'Proveedor no entregó token.');const p=await request('https://openidconnect.googleapis.com/v1/userinfo',{headers:{Authorization:`Bearer ${token.access_token}`}});return profile(p.sub,p.email,p.name,p.email_verified===true&&(String(p.email).toLowerCase().endsWith('@gmail.com')||typeof p.hd==='string'&&p.hd.length>0));}
+}
+export class FacebookAdapter {
+ authorization(state){const u=new URL(`https://www.facebook.com/${env.FACEBOOK_GRAPH_VERSION}/dialog/oauth`);u.search=new URLSearchParams({client_id:env.FACEBOOK_APP_ID,redirect_uri:env.FACEBOOK_CALLBACK_URL,response_type:'code',scope:'email,public_profile',state});return u.href;}
+ async authenticate(code){const base=`https://graph.facebook.com/${env.FACEBOOK_GRAPH_VERSION}`;const u=new URL(`${base}/oauth/access_token`);u.search=new URLSearchParams({client_id:env.FACEBOOK_APP_ID,client_secret:env.FACEBOOK_APP_SECRET,redirect_uri:env.FACEBOOK_CALLBACK_URL,code});const t=await request(u);if(!t.access_token)throw new HttpError(502,'Proveedor no entregó token.');const debug=new URL(`${base}/debug_token`);debug.searchParams.set('input_token',t.access_token);const d=await request(debug,{headers:{Authorization:`Bearer ${env.FACEBOOK_APP_ID}|${env.FACEBOOK_APP_SECRET}`}});if(!d.data?.is_valid||String(d.data.app_id)!==env.FACEBOOK_APP_ID)throw new HttpError(502,'Identidad de Facebook inválida.');const p=await request(`${base}/me?fields=id,name,email`,{headers:{Authorization:`Bearer ${t.access_token}`}});if(String(p.id)!==String(d.data.user_id))throw new HttpError(502,'Identidad de Facebook inválida.');return profile(p.id,p.email,p.name,false);}
+}
+export const providers={google:new GoogleAdapter(),facebook:new FacebookAdapter()};
