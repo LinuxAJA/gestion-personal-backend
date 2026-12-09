@@ -1,0 +1,2764 @@
+{
+  "info": {
+    "name": "Gestión de personal — Backend",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Ejecutar solicitudes individualmente; OAuth interactivo y correo real requieren intervención."
+  },
+  "item": [
+    {
+      "name": "Autenticación",
+      "item": [
+        {
+          "name": "Salud",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{auth_url}}/health"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Base de datos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{auth_url}}/health/db"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registro",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{auth_url}}/api/auth/registro",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"correo\": \"{{correo}}\", \"nombre\": \"{{nombre}}\", \"password\": \"{{password}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Duplicado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{auth_url}}/api/auth/registro",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"correo\": \"{{correo}}\", \"nombre\": \"{{nombre}}\", \"password\": \"{{password}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Contrato de error\",()=>{const b=pm.response.json();pm.expect(b.error).to.be.a(\"string\");pm.expect(b.detalles).to.be.an(\"array\");});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login pendiente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{auth_url}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"correo\": \"{{correo}}\", \"password\": \"{{password}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Contrato de error\",()=>{const b=pm.response.json();pm.expect(b.error).to.be.a(\"string\");pm.expect(b.detalles).to.be.an(\"array\");});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verificar incorrecto",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{auth_url}}/api/auth/verificar",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"correo\": \"{{correo}}\", \"codigo\": \"{{codigo_incorrecto}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Contrato de error\",()=>{const b=pm.response.json();pm.expect(b.error).to.be.a(\"string\");pm.expect(b.detalles).to.be.an(\"array\");});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reenviar (esperar 60 s)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{auth_url}}/api/auth/reenviar-verificacion",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"correo\": \"{{correo}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verificar correo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{auth_url}}/api/auth/verificar",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"correo\": \"{{correo}}\", \"codigo\": \"{{codigo_correo}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verificar reutilizado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{auth_url}}/api/auth/verificar",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"correo\": \"{{correo}}\", \"codigo\": \"{{codigo_correo}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Contrato de error\",()=>{const b=pm.response.json();pm.expect(b.error).to.be.a(\"string\");pm.expect(b.detalles).to.be.an(\"array\");});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{auth_url}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"correo\": \"{{correo}}\", \"password\": \"{{password}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if(pm.response.code===200) pm.environment.set(\"token\",pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login incorrecto",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{auth_url}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"correo\": \"{{correo}}\", \"password\": \"incorrecta\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Contrato de error\",()=>{const b=pm.response.json();pm.expect(b.error).to.be.a(\"string\");pm.expect(b.detalles).to.be.an(\"array\");});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Perfil",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{auth_url}}/api/auth/perfil"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Perfil sin token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{auth_url}}/api/auth/perfil"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Contrato de error\",()=>{const b=pm.response.json();pm.expect(b.error).to.be.a(\"string\");pm.expect(b.detalles).to.be.an(\"array\");});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Callback sin state",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{auth_url}}/api/auth/google/callback"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Contrato de error\",()=>{const b=pm.response.json();pm.expect(b.error).to.be.a(\"string\");pm.expect(b.detalles).to.be.an(\"array\");});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Resultado OAuth",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{auth_url}}/api/auth/oauth/resultado?codigo={{codigo}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verificar correo OAuth",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{auth_url}}/api/auth/oauth/verificar-correo",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"desafio\": \"{{desafio}}\", \"codigo\": \"{{codigo_correo}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if(pm.response.code===200) pm.environment.set(\"codigo\",pm.response.json().codigo);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reenviar OAuth",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{auth_url}}/api/auth/oauth/reenviar-verificacion",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"desafio\": \"{{desafio}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Intercambio navegador",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{auth_url}}/api/auth/oauth/token",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"codigo\": \"{{codigo}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if(pm.response.code===200) pm.environment.set(\"token\",pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Intercambio móvil",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{auth_url}}/api/auth/oauth/token",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"codigo\": \"{{codigo}}\", \"code_verifier\": \"{{code_verifier}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if(pm.response.code===200) pm.environment.set(\"token\",pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Intercambio repetido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{auth_url}}/api/auth/oauth/token",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"codigo\": \"{{codigo}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Contrato de error\",()=>{const b=pm.response.json();pm.expect(b.error).to.be.a(\"string\");pm.expect(b.detalles).to.be.an(\"array\");});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inicio google (abrir URL en navegador)",
+          "request": {
+            "method": "GET",
+            "url": "{{auth_url}}/api/auth/google"
+          },
+          "description": "Usar navegador del sistema; no ejecutar en Runner."
+        },
+        {
+          "name": "Inicio facebook (abrir URL en navegador)",
+          "request": {
+            "method": "GET",
+            "url": "{{auth_url}}/api/auth/facebook"
+          },
+          "description": "Usar navegador del sistema; no ejecutar en Runner."
+        }
+      ]
+    },
+    {
+      "name": "Gestión (integración)",
+      "item": [
+        {
+          "name": "Listar personas con JWT",
+          "request": {
+            "method": "GET",
+            "url": "{{gestion_url}}/api/usuarios",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"JWT aceptado\",()=>pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET telefonos (origen del PDF)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{gestion_url}}/api/telefonos",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 y data array\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().data).to.be.an(\"array\"); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "GET perfiles-sociales (origen del PDF)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{gestion_url}}/api/perfiles-sociales",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 y data array\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().data).to.be.an(\"array\"); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Gestión (CRUD y reglas)",
+      "description": "Ejecutar en entorno aislado, con JWT real. Escrituras requieren dg_allow_writes=true. No ejecutar colección completa indiscriminadamente.",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "url": "{{gestion_url}}/health",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Datos esperados\",()=>{const p=pm.response.json();pm.expect(p.status).to.eql(\"ok\");});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Health DB",
+          "request": {
+            "method": "GET",
+            "url": "{{gestion_url}}/health/db",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Datos esperados\",()=>{const p=pm.response.json();pm.expect(p.tables_verified).to.have.lengthOf(4);});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Sin token /api/usuarios",
+          "request": {
+            "method": "GET",
+            "url": "{{gestion_url}}/api/usuarios",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\",()=>pm.response.to.have.status(401));",
+                  "pm.test(\"Contrato de error\",()=>{const p=pm.response.json();pm.expect(Object.keys(p).sort()).to.eql([\"detalles\",\"error\"]);pm.expect(p.error).to.be.a(\"string\");pm.expect(p.detalles).to.be.an(\"array\");p.detalles.forEach(x=>pm.expect(x).to.be.a(\"string\"));});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Sin token /api/telefonos",
+          "request": {
+            "method": "GET",
+            "url": "{{gestion_url}}/api/telefonos",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\",()=>pm.response.to.have.status(401));",
+                  "pm.test(\"Contrato de error\",()=>{const p=pm.response.json();pm.expect(Object.keys(p).sort()).to.eql([\"detalles\",\"error\"]);pm.expect(p.error).to.be.a(\"string\");pm.expect(p.detalles).to.be.an(\"array\");p.detalles.forEach(x=>pm.expect(x).to.be.a(\"string\"));});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Sin token /api/redes-sociales",
+          "request": {
+            "method": "GET",
+            "url": "{{gestion_url}}/api/redes-sociales",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\",()=>pm.response.to.have.status(401));",
+                  "pm.test(\"Contrato de error\",()=>{const p=pm.response.json();pm.expect(Object.keys(p).sort()).to.eql([\"detalles\",\"error\"]);pm.expect(p.error).to.be.a(\"string\");pm.expect(p.detalles).to.be.an(\"array\");p.detalles.forEach(x=>pm.expect(x).to.be.a(\"string\"));});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Sin token /api/perfiles-sociales",
+          "request": {
+            "method": "GET",
+            "url": "{{gestion_url}}/api/perfiles-sociales",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\",()=>pm.response.to.have.status(401));",
+                  "pm.test(\"Contrato de error\",()=>{const p=pm.response.json();pm.expect(Object.keys(p).sort()).to.eql([\"detalles\",\"error\"]);pm.expect(p.error).to.be.a(\"string\");pm.expect(p.detalles).to.be.an(\"array\");p.detalles.forEach(x=>pm.expect(x).to.be.a(\"string\"));});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "JWT inválido",
+          "request": {
+            "method": "GET",
+            "url": "{{gestion_url}}/api/usuarios",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer invalid"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\",()=>pm.response.to.have.status(401));",
+                  "pm.test(\"Contrato de error\",()=>{const p=pm.response.json();pm.expect(Object.keys(p).sort()).to.eql([\"detalles\",\"error\"]);pm.expect(p.error).to.be.a(\"string\");pm.expect(p.detalles).to.be.an(\"array\");p.detalles.forEach(x=>pm.expect(x).to.be.a(\"string\"));});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "JWT vencido (configurar fixture)",
+          "request": {
+            "method": "GET",
+            "url": "{{gestion_url}}/api/usuarios",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{dg_expired_token}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(!pm.environment.get(\"dg_expired_token\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\",()=>pm.response.to.have.status(401));",
+                  "pm.test(\"Contrato de error\",()=>{const p=pm.response.json();pm.expect(Object.keys(p).sort()).to.eql([\"detalles\",\"error\"]);pm.expect(p.error).to.be.a(\"string\");pm.expect(p.detalles).to.be.an(\"array\");p.detalles.forEach(x=>pm.expect(x).to.be.a(\"string\"));});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "ID inválido",
+          "request": {
+            "method": "GET",
+            "url": "{{gestion_url}}/api/usuarios/2147483648",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+                  "pm.test(\"Contrato de error\",()=>{const p=pm.response.json();pm.expect(Object.keys(p).sort()).to.eql([\"detalles\",\"error\"]);pm.expect(p.error).to.be.a(\"string\");pm.expect(p.detalles).to.be.an(\"array\");p.detalles.forEach(x=>pm.expect(x).to.be.a(\"string\"));});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Ruta inexistente",
+          "request": {
+            "method": "GET",
+            "url": "{{gestion_url}}/api/no-existe",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\",()=>pm.response.to.have.status(404));",
+                  "pm.test(\"Contrato de error\",()=>{const p=pm.response.json();pm.expect(Object.keys(p).sort()).to.eql([\"detalles\",\"error\"]);pm.expect(p.error).to.be.a(\"string\");pm.expect(p.detalles).to.be.an(\"array\");p.detalles.forEach(x=>pm.expect(x).to.be.a(\"string\"));});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Crear persona de prueba",
+          "request": {
+            "method": "POST",
+            "url": "{{gestion_url}}/api/usuarios",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"primer_nombre\": \"María\", \"primer_apellido\": \"Prueba DG\", \"fecha_nacimiento\": \"2000-02-29\", \"ciudad_domicilio\": \"Bogotá\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.environment.get(\"dg_allow_writes\")!==\"true\") { pm.execution.skipRequest(); }",
+                  "if(pm.environment.get(\"dg_usuario\")||pm.environment.get(\"dg_red\")||pm.environment.get(\"dg_telefono\")) pm.execution.skipRequest(); pm.environment.set(\"dg_run\",Date.now()+\"-\"+Math.random().toString(36).slice(2,8));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\",()=>pm.response.to.have.status(201));",
+                  "pm.test(\"Datos esperados\",()=>{const p=pm.response.json();pm.expect(p.data.estado).to.eql(1);pm.expect(p.data.edad).to.be.a(\"number\");});",
+                  "if(pm.response.code===201) pm.environment.set(\"dg_usuario\",String(pm.response.json().data.id));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Crear red",
+          "request": {
+            "method": "POST",
+            "url": "{{gestion_url}}/api/redes-sociales",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombre\": \"DG-{{dg_run}}\", \"url\": \"https://example.com\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.environment.get(\"dg_allow_writes\")!==\"true\") { pm.execution.skipRequest(); }",
+                  "if(!pm.environment.get(\"dg_usuario\")||pm.environment.get(\"dg_red\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\",()=>pm.response.to.have.status(201));",
+                  "if(pm.response.code===201) pm.environment.set(\"dg_red\",String(pm.response.json().data.id));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Crear teléfono",
+          "request": {
+            "method": "POST",
+            "url": "{{gestion_url}}/api/telefonos",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"numero_telefono\": \"3001234567\", \"tipo_telefono\": \"Celular\", \"usuario_id\": \"{{dg_usuario}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.environment.get(\"dg_allow_writes\")!==\"true\") { pm.execution.skipRequest(); }",
+                  "if(!/^[1-9]\\d*$/.test(pm.environment.get(\"dg_usuario\")||\"\")) pm.execution.skipRequest();",
+                  "if(pm.environment.get(\"dg_telefono\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\",()=>pm.response.to.have.status(201));",
+                  "pm.test(\"Datos esperados\",()=>{const p=pm.response.json();pm.expect(p.data.activo).to.eql(1);});",
+                  "if(pm.response.code===201) pm.environment.set(\"dg_telefono\",String(pm.response.json().data.id));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Crear perfil",
+          "request": {
+            "method": "POST",
+            "url": "{{gestion_url}}/api/perfiles-sociales",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"usuario_id\": \"{{dg_usuario}}\", \"red_social_id\": \"{{dg_red}}\", \"url_perfil\": \"https://example.com/perfil\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.environment.get(\"dg_allow_writes\")!==\"true\") { pm.execution.skipRequest(); }",
+                  "if(!/^[1-9]\\d*$/.test(pm.environment.get(\"dg_usuario\")||\"\")) pm.execution.skipRequest();",
+                  "if(!/^[1-9]\\d*$/.test(pm.environment.get(\"dg_red\")||\"\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\",()=>pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Perfil duplicado",
+          "request": {
+            "method": "POST",
+            "url": "{{gestion_url}}/api/perfiles-sociales",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"usuario_id\": \"{{dg_usuario}}\", \"red_social_id\": \"{{dg_red}}\", \"url_perfil\": \"https://example.com/perfil\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.environment.get(\"dg_allow_writes\")!==\"true\") { pm.execution.skipRequest(); }",
+                  "if(!/^[1-9]\\d*$/.test(pm.environment.get(\"dg_usuario\")||\"\")) pm.execution.skipRequest();",
+                  "if(!/^[1-9]\\d*$/.test(pm.environment.get(\"dg_red\")||\"\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\",()=>pm.response.to.have.status(409));",
+                  "pm.test(\"Contrato de error\",()=>{const p=pm.response.json();pm.expect(Object.keys(p).sort()).to.eql([\"detalles\",\"error\"]);pm.expect(p.error).to.be.a(\"string\");pm.expect(p.detalles).to.be.an(\"array\");p.detalles.forEach(x=>pm.expect(x).to.be.a(\"string\"));});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Red referenciada",
+          "request": {
+            "method": "DELETE",
+            "url": "{{gestion_url}}/api/redes-sociales/{{dg_red}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.environment.get(\"dg_allow_writes\")!==\"true\") { pm.execution.skipRequest(); }",
+                  "if(!/^[1-9]\\d*$/.test(pm.environment.get(\"dg_red\")||\"\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\",()=>pm.response.to.have.status(409));",
+                  "pm.test(\"Contrato de error\",()=>{const p=pm.response.json();pm.expect(Object.keys(p).sort()).to.eql([\"detalles\",\"error\"]);pm.expect(p.error).to.be.a(\"string\");pm.expect(p.detalles).to.be.an(\"array\");p.detalles.forEach(x=>pm.expect(x).to.be.a(\"string\"));});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Listar /api/usuarios",
+          "request": {
+            "method": "GET",
+            "url": "{{gestion_url}}/api/usuarios",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Datos esperados\",()=>{const p=pm.response.json();pm.expect(p.data).to.be.an(\"array\");});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Listar /api/telefonos",
+          "request": {
+            "method": "GET",
+            "url": "{{gestion_url}}/api/telefonos",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Datos esperados\",()=>{const p=pm.response.json();pm.expect(p.data).to.be.an(\"array\");});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Listar /api/redes-sociales",
+          "request": {
+            "method": "GET",
+            "url": "{{gestion_url}}/api/redes-sociales",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Datos esperados\",()=>{const p=pm.response.json();pm.expect(p.data).to.be.an(\"array\");});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Listar /api/perfiles-sociales",
+          "request": {
+            "method": "GET",
+            "url": "{{gestion_url}}/api/perfiles-sociales",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Datos esperados\",()=>{const p=pm.response.json();pm.expect(p.data).to.be.an(\"array\");});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Listar /api/telefonos/usuario/{{dg_usuario}}",
+          "request": {
+            "method": "GET",
+            "url": "{{gestion_url}}/api/telefonos/usuario/{{dg_usuario}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(!pm.environment.get(\"dg_usuario\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Datos esperados\",()=>{const p=pm.response.json();pm.expect(p.data).to.be.an(\"array\");});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Listar /api/perfiles-sociales/usuario/{{dg_usuario}}",
+          "request": {
+            "method": "GET",
+            "url": "{{gestion_url}}/api/perfiles-sociales/usuario/{{dg_usuario}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(!pm.environment.get(\"dg_usuario\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Datos esperados\",()=>{const p=pm.response.json();pm.expect(p.data).to.be.an(\"array\");});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Detalle persona",
+          "request": {
+            "method": "GET",
+            "url": "{{gestion_url}}/api/usuarios/{{dg_usuario}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(!pm.environment.get(\"dg_usuario\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Datos esperados\",()=>{const p=pm.response.json();pm.expect(p.data.telefonos).to.be.an(\"array\");pm.expect(p.data.perfiles_sociales).to.be.an(\"array\");});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Actualizar persona",
+          "request": {
+            "method": "PUT",
+            "url": "{{gestion_url}}/api/usuarios/{{dg_usuario}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"primer_nombre\": \"María\", \"primer_apellido\": \"Prueba DG\", \"fecha_nacimiento\": \"2000-02-29\", \"ciudad_domicilio\": \"Medellín\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.environment.get(\"dg_allow_writes\")!==\"true\") { pm.execution.skipRequest(); }",
+                  "if(!/^[1-9]\\d*$/.test(pm.environment.get(\"dg_usuario\")||\"\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Datos esperados\",()=>{const p=pm.response.json();pm.expect(p.data.ciudad_domicilio).to.eql(\"Medellín\");});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Actualizar red",
+          "request": {
+            "method": "PUT",
+            "url": "{{gestion_url}}/api/redes-sociales/{{dg_red}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombre\": \"DG-{{dg_run}}\", \"url\": \"https://example.org\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.environment.get(\"dg_allow_writes\")!==\"true\") { pm.execution.skipRequest(); }",
+                  "if(!/^[1-9]\\d*$/.test(pm.environment.get(\"dg_red\")||\"\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Datos esperados\",()=>{const p=pm.response.json();pm.expect(p.data.url).to.eql(\"https://example.org\");});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Desactivar teléfono",
+          "request": {
+            "method": "PUT",
+            "url": "{{gestion_url}}/api/telefonos/{{dg_telefono}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"numero_telefono\": \"3001234567\", \"tipo_telefono\": \"Celular\", \"activo\": 0}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.environment.get(\"dg_allow_writes\")!==\"true\") { pm.execution.skipRequest(); }",
+                  "if(!/^[1-9]\\d*$/.test(pm.environment.get(\"dg_telefono\")||\"\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Datos esperados\",()=>{const p=pm.response.json();pm.expect(p.data.activo).to.eql(0);});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Actualizar teléfono conservando estado",
+          "request": {
+            "method": "PUT",
+            "url": "{{gestion_url}}/api/telefonos/{{dg_telefono}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"numero_telefono\": \"3001234567\", \"tipo_telefono\": \"Celular\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.environment.get(\"dg_allow_writes\")!==\"true\") { pm.execution.skipRequest(); }",
+                  "if(!/^[1-9]\\d*$/.test(pm.environment.get(\"dg_telefono\")||\"\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Datos esperados\",()=>{const p=pm.response.json();pm.expect(p.data.activo).to.eql(0);});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Actualizar perfil",
+          "request": {
+            "method": "PUT",
+            "url": "{{gestion_url}}/api/perfiles-sociales/{{dg_red}}/{{dg_usuario}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"url_perfil\": \"https://example.com/nuevo\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.environment.get(\"dg_allow_writes\")!==\"true\") { pm.execution.skipRequest(); }",
+                  "if(!/^[1-9]\\d*$/.test(pm.environment.get(\"dg_usuario\")||\"\")) pm.execution.skipRequest();",
+                  "if(!/^[1-9]\\d*$/.test(pm.environment.get(\"dg_red\")||\"\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Datos esperados\",()=>{const p=pm.response.json();pm.expect(p.data.url_perfil).to.eql(\"https://example.com/nuevo\");});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Fecha futura",
+          "request": {
+            "method": "POST",
+            "url": "{{gestion_url}}/api/usuarios",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"primer_nombre\": \"María\", \"primer_apellido\": \"Prueba DG\", \"fecha_nacimiento\": \"9999-01-01\", \"ciudad_domicilio\": \"Bogotá\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.environment.get(\"dg_allow_writes\")!==\"true\") { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+                  "pm.test(\"Contrato de error\",()=>{const p=pm.response.json();pm.expect(Object.keys(p).sort()).to.eql([\"detalles\",\"error\"]);pm.expect(p.error).to.be.a(\"string\");pm.expect(p.detalles).to.be.an(\"array\");p.detalles.forEach(x=>pm.expect(x).to.be.a(\"string\"));});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Nombre largo",
+          "request": {
+            "method": "POST",
+            "url": "{{gestion_url}}/api/usuarios",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"primer_nombre\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"primer_apellido\": \"Prueba DG\", \"fecha_nacimiento\": \"2000-02-29\", \"ciudad_domicilio\": \"Bogotá\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.environment.get(\"dg_allow_writes\")!==\"true\") { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+                  "pm.test(\"Contrato de error\",()=>{const p=pm.response.json();pm.expect(Object.keys(p).sort()).to.eql([\"detalles\",\"error\"]);pm.expect(p.error).to.be.a(\"string\");pm.expect(p.detalles).to.be.an(\"array\");p.detalles.forEach(x=>pm.expect(x).to.be.a(\"string\"));});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Body arreglo",
+          "request": {
+            "method": "POST",
+            "url": "{{gestion_url}}/api/usuarios",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[]"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.environment.get(\"dg_allow_writes\")!==\"true\") { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+                  "pm.test(\"Contrato de error\",()=>{const p=pm.response.json();pm.expect(Object.keys(p).sort()).to.eql([\"detalles\",\"error\"]);pm.expect(p.error).to.be.a(\"string\");pm.expect(p.detalles).to.be.an(\"array\");p.detalles.forEach(x=>pm.expect(x).to.be.a(\"string\"));});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "JSON inválido",
+          "request": {
+            "method": "POST",
+            "url": "{{gestion_url}}/api/usuarios",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.environment.get(\"dg_allow_writes\")!==\"true\") { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+                  "pm.test(\"Contrato de error\",()=>{const p=pm.response.json();pm.expect(Object.keys(p).sort()).to.eql([\"detalles\",\"error\"]);pm.expect(p.error).to.be.a(\"string\");pm.expect(p.detalles).to.be.an(\"array\");p.detalles.forEach(x=>pm.expect(x).to.be.a(\"string\"));});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Tipo teléfono",
+          "request": {
+            "method": "POST",
+            "url": "{{gestion_url}}/api/telefonos",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"numero_telefono\": \"3001234567\", \"tipo_telefono\": \"Casa\", \"usuario_id\": \"{{dg_usuario}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.environment.get(\"dg_allow_writes\")!==\"true\") { pm.execution.skipRequest(); }",
+                  "if(!/^[1-9]\\d*$/.test(pm.environment.get(\"dg_usuario\")||\"\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+                  "pm.test(\"Contrato de error\",()=>{const p=pm.response.json();pm.expect(Object.keys(p).sort()).to.eql([\"detalles\",\"error\"]);pm.expect(p.error).to.be.a(\"string\");pm.expect(p.detalles).to.be.an(\"array\");p.detalles.forEach(x=>pm.expect(x).to.be.a(\"string\"));});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Teléfono largo",
+          "request": {
+            "method": "POST",
+            "url": "{{gestion_url}}/api/telefonos",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"numero_telefono\": \"1111111111111111111111111111111\", \"tipo_telefono\": \"Celular\", \"usuario_id\": \"{{dg_usuario}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.environment.get(\"dg_allow_writes\")!==\"true\") { pm.execution.skipRequest(); }",
+                  "if(!/^[1-9]\\d*$/.test(pm.environment.get(\"dg_usuario\")||\"\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+                  "pm.test(\"Contrato de error\",()=>{const p=pm.response.json();pm.expect(Object.keys(p).sort()).to.eql([\"detalles\",\"error\"]);pm.expect(p.error).to.be.a(\"string\");pm.expect(p.detalles).to.be.an(\"array\");p.detalles.forEach(x=>pm.expect(x).to.be.a(\"string\"));});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Estado inválido",
+          "request": {
+            "method": "PUT",
+            "url": "{{gestion_url}}/api/telefonos/{{dg_telefono}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"numero_telefono\": \"3001234567\", \"tipo_telefono\": \"Celular\", \"activo\": true}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.environment.get(\"dg_allow_writes\")!==\"true\") { pm.execution.skipRequest(); }",
+                  "if(!/^[1-9]\\d*$/.test(pm.environment.get(\"dg_telefono\")||\"\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+                  "pm.test(\"Contrato de error\",()=>{const p=pm.response.json();pm.expect(Object.keys(p).sort()).to.eql([\"detalles\",\"error\"]);pm.expect(p.error).to.be.a(\"string\");pm.expect(p.detalles).to.be.an(\"array\");p.detalles.forEach(x=>pm.expect(x).to.be.a(\"string\"));});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "URL inválida",
+          "request": {
+            "method": "PUT",
+            "url": "{{gestion_url}}/api/perfiles-sociales/{{dg_red}}/{{dg_usuario}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"url_perfil\": \"ftp://example.com\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.environment.get(\"dg_allow_writes\")!==\"true\") { pm.execution.skipRequest(); }",
+                  "if(!/^[1-9]\\d*$/.test(pm.environment.get(\"dg_usuario\")||\"\")) pm.execution.skipRequest();",
+                  "if(!/^[1-9]\\d*$/.test(pm.environment.get(\"dg_red\")||\"\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+                  "pm.test(\"Contrato de error\",()=>{const p=pm.response.json();pm.expect(Object.keys(p).sort()).to.eql([\"detalles\",\"error\"]);pm.expect(p.error).to.be.a(\"string\");pm.expect(p.detalles).to.be.an(\"array\");p.detalles.forEach(x=>pm.expect(x).to.be.a(\"string\"));});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "PDF integrado con datos de prueba",
+          "request": {
+            "method": "GET",
+            "url": "{{reportes_url}}/api/reportes/personas",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "if(pm.environment.get(\"dg_allow_writes\")!==\"true\" || !pm.environment.get(\"dg_usuario\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"PDF\",()=>{pm.response.to.have.status(200);pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/pdf\");pm.expect(pm.response.headers.get(\"Content-Disposition\")).to.include(\"attachment\");});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Desactivar persona",
+          "request": {
+            "method": "DELETE",
+            "url": "{{gestion_url}}/api/usuarios/{{dg_usuario}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.environment.get(\"dg_allow_writes\")!==\"true\") { pm.execution.skipRequest(); }",
+                  "if(!/^[1-9]\\d*$/.test(pm.environment.get(\"dg_usuario\")||\"\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Datos esperados\",()=>{const p=pm.response.json();pm.expect(p.data.estado).to.eql(0);});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Persona inactiva oculta",
+          "request": {
+            "method": "GET",
+            "url": "{{gestion_url}}/api/usuarios/{{dg_usuario}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(!pm.environment.get(\"dg_usuario\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\",()=>pm.response.to.have.status(404));",
+                  "pm.test(\"Contrato de error\",()=>{const p=pm.response.json();pm.expect(Object.keys(p).sort()).to.eql([\"detalles\",\"error\"]);pm.expect(p.error).to.be.a(\"string\");pm.expect(p.detalles).to.be.an(\"array\");p.detalles.forEach(x=>pm.expect(x).to.be.a(\"string\"));});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Excluir inactivos /api/usuarios",
+          "request": {
+            "method": "GET",
+            "url": "{{gestion_url}}/api/usuarios",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(!pm.environment.get(\"dg_usuario\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Datos esperados\",()=>{const p=pm.response.json();pm.expect(p.data.some(x=>String(x.id)===String(pm.environment.get(\"dg_usuario\")))).to.eql(false);});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Excluir inactivos /api/telefonos",
+          "request": {
+            "method": "GET",
+            "url": "{{gestion_url}}/api/telefonos",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(!pm.environment.get(\"dg_usuario\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Datos esperados\",()=>{const p=pm.response.json();pm.expect(p.data.some(x=>String(x.usuario_id)===String(pm.environment.get(\"dg_usuario\")))).to.eql(false);});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Excluir inactivos /api/perfiles-sociales",
+          "request": {
+            "method": "GET",
+            "url": "{{gestion_url}}/api/perfiles-sociales",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(!pm.environment.get(\"dg_usuario\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Datos esperados\",()=>{const p=pm.response.json();pm.expect(p.data.some(x=>String(x.usuario_id)===String(pm.environment.get(\"dg_usuario\")))).to.eql(false);});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Relaciones por persona inactiva /api/telefonos",
+          "request": {
+            "method": "GET",
+            "url": "{{gestion_url}}/api/telefonos/usuario/{{dg_usuario}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(!pm.environment.get(\"dg_usuario\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\",()=>pm.response.to.have.status(404));",
+                  "pm.test(\"Contrato de error\",()=>{const p=pm.response.json();pm.expect(Object.keys(p).sort()).to.eql([\"detalles\",\"error\"]);pm.expect(p.error).to.be.a(\"string\");pm.expect(p.detalles).to.be.an(\"array\");p.detalles.forEach(x=>pm.expect(x).to.be.a(\"string\"));});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Relaciones por persona inactiva /api/perfiles-sociales",
+          "request": {
+            "method": "GET",
+            "url": "{{gestion_url}}/api/perfiles-sociales/usuario/{{dg_usuario}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(!pm.environment.get(\"dg_usuario\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\",()=>pm.response.to.have.status(404));",
+                  "pm.test(\"Contrato de error\",()=>{const p=pm.response.json();pm.expect(Object.keys(p).sort()).to.eql([\"detalles\",\"error\"]);pm.expect(p.error).to.be.a(\"string\");pm.expect(p.detalles).to.be.an(\"array\");p.detalles.forEach(x=>pm.expect(x).to.be.a(\"string\"));});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Crear teléfono inactivo propietario",
+          "request": {
+            "method": "POST",
+            "url": "{{gestion_url}}/api/telefonos",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"numero_telefono\": \"3001234567\", \"tipo_telefono\": \"Celular\", \"usuario_id\": \"{{dg_usuario}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.environment.get(\"dg_allow_writes\")!==\"true\") { pm.execution.skipRequest(); }",
+                  "if(!/^[1-9]\\d*$/.test(pm.environment.get(\"dg_usuario\")||\"\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\",()=>pm.response.to.have.status(404));",
+                  "pm.test(\"Contrato de error\",()=>{const p=pm.response.json();pm.expect(Object.keys(p).sort()).to.eql([\"detalles\",\"error\"]);pm.expect(p.error).to.be.a(\"string\");pm.expect(p.detalles).to.be.an(\"array\");p.detalles.forEach(x=>pm.expect(x).to.be.a(\"string\"));});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Crear perfil propietario inactivo",
+          "request": {
+            "method": "POST",
+            "url": "{{gestion_url}}/api/perfiles-sociales",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"usuario_id\": \"{{dg_usuario}}\", \"red_social_id\": \"{{dg_red}}\", \"url_perfil\": \"https://example.com/perfil\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.environment.get(\"dg_allow_writes\")!==\"true\") { pm.execution.skipRequest(); }",
+                  "if(!/^[1-9]\\d*$/.test(pm.environment.get(\"dg_usuario\")||\"\")) pm.execution.skipRequest();",
+                  "if(!/^[1-9]\\d*$/.test(pm.environment.get(\"dg_red\")||\"\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\",()=>pm.response.to.have.status(404));",
+                  "pm.test(\"Contrato de error\",()=>{const p=pm.response.json();pm.expect(Object.keys(p).sort()).to.eql([\"detalles\",\"error\"]);pm.expect(p.error).to.be.a(\"string\");pm.expect(p.detalles).to.be.an(\"array\");p.detalles.forEach(x=>pm.expect(x).to.be.a(\"string\"));});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Bloquear actualización teléfono",
+          "request": {
+            "method": "PUT",
+            "url": "{{gestion_url}}/api/telefonos/{{dg_telefono}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"numero_telefono\": \"3001234567\", \"tipo_telefono\": \"Celular\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.environment.get(\"dg_allow_writes\")!==\"true\") { pm.execution.skipRequest(); }",
+                  "if(!/^[1-9]\\d*$/.test(pm.environment.get(\"dg_telefono\")||\"\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\",()=>pm.response.to.have.status(404));",
+                  "pm.test(\"Contrato de error\",()=>{const p=pm.response.json();pm.expect(Object.keys(p).sort()).to.eql([\"detalles\",\"error\"]);pm.expect(p.error).to.be.a(\"string\");pm.expect(p.detalles).to.be.an(\"array\");p.detalles.forEach(x=>pm.expect(x).to.be.a(\"string\"));});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Bloquear actualización perfil",
+          "request": {
+            "method": "PUT",
+            "url": "{{gestion_url}}/api/perfiles-sociales/{{dg_red}}/{{dg_usuario}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"url_perfil\": \"https://example.com/x\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.environment.get(\"dg_allow_writes\")!==\"true\") { pm.execution.skipRequest(); }",
+                  "if(!/^[1-9]\\d*$/.test(pm.environment.get(\"dg_usuario\")||\"\")) pm.execution.skipRequest();",
+                  "if(!/^[1-9]\\d*$/.test(pm.environment.get(\"dg_red\")||\"\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\",()=>pm.response.to.have.status(404));",
+                  "pm.test(\"Contrato de error\",()=>{const p=pm.response.json();pm.expect(Object.keys(p).sort()).to.eql([\"detalles\",\"error\"]);pm.expect(p.error).to.be.a(\"string\");pm.expect(p.detalles).to.be.an(\"array\");p.detalles.forEach(x=>pm.expect(x).to.be.a(\"string\"));});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Red sigue protegida",
+          "request": {
+            "method": "DELETE",
+            "url": "{{gestion_url}}/api/redes-sociales/{{dg_red}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.environment.get(\"dg_allow_writes\")!==\"true\") { pm.execution.skipRequest(); }",
+                  "if(!/^[1-9]\\d*$/.test(pm.environment.get(\"dg_red\")||\"\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\",()=>pm.response.to.have.status(409));",
+                  "pm.test(\"Contrato de error\",()=>{const p=pm.response.json();pm.expect(Object.keys(p).sort()).to.eql([\"detalles\",\"error\"]);pm.expect(p.error).to.be.a(\"string\");pm.expect(p.detalles).to.be.an(\"array\");p.detalles.forEach(x=>pm.expect(x).to.be.a(\"string\"));});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Eliminar perfil histórico",
+          "request": {
+            "method": "DELETE",
+            "url": "{{gestion_url}}/api/perfiles-sociales/{{dg_red}}/{{dg_usuario}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.environment.get(\"dg_allow_writes\")!==\"true\") { pm.execution.skipRequest(); }",
+                  "if(!/^[1-9]\\d*$/.test(pm.environment.get(\"dg_usuario\")||\"\")) pm.execution.skipRequest();",
+                  "if(!/^[1-9]\\d*$/.test(pm.environment.get(\"dg_red\")||\"\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Eliminar teléfono histórico",
+          "request": {
+            "method": "DELETE",
+            "url": "{{gestion_url}}/api/telefonos/{{dg_telefono}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.environment.get(\"dg_allow_writes\")!==\"true\") { pm.execution.skipRequest(); }",
+                  "if(!/^[1-9]\\d*$/.test(pm.environment.get(\"dg_telefono\")||\"\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "if(pm.response.code===200) pm.environment.unset(\"dg_telefono\");"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Eliminar red liberada",
+          "request": {
+            "method": "DELETE",
+            "url": "{{gestion_url}}/api/redes-sociales/{{dg_red}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.environment.get(\"dg_allow_writes\")!==\"true\") { pm.execution.skipRequest(); }",
+                  "if(!/^[1-9]\\d*$/.test(pm.environment.get(\"dg_red\")||\"\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "if(pm.response.code===200) pm.environment.unset(\"dg_red\");",
+                  "if(pm.response.code===200 && !pm.environment.get(\"dg_telefono\")) pm.environment.unset(\"dg_usuario\");"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Reportes",
+      "item": [
+        {
+          "name": "Health reportes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{reportes_url}}/health",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Salud HTTP\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().status).to.eql(\"ok\"); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Health de gestión desde reportes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{reportes_url}}/health/gestion",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Salud HTTP\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().status).to.eql(\"ok\"); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Descargar PDF personas activas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{reportes_url}}/api/reportes/personas",
+            "description": "Obtener JWT real previamente. Send and Download para verificar contenido y páginas."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 PDF\", () => { pm.response.to.have.status(200); pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/pdf\"); });",
+                  "pm.test(\"Nombre del adjunto\", () => pm.expect(pm.response.headers.get(\"Content-Disposition\")).to.match(/^attachment; filename=\"reporte_personas_\\d{4}-\\d{2}-\\d{2}\\.pdf\"$/));",
+                  "pm.test(\"Firma PDF\", () => pm.expect(pm.response.text().slice(0,5)).to.eql(\"%PDF-\"));",
+                  "pm.test(\"Sin cache\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.include(\"no-store\"));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Sin token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{reportes_url}}/api/reportes/personas",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado esperado\", () => pm.expect(pm.response.code).to.be.oneOf([401]));",
+                  "pm.test(\"Error JSON uniforme, no PDF\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); pm.expect(pm.response.headers.has(\"Content-Disposition\")).to.eql(false); const body=pm.response.json(); pm.expect(body).to.have.all.keys(\"error\",\"detalles\"); pm.expect(body.error).to.be.a(\"string\"); pm.expect(body.detalles).to.be.an(\"array\"); body.detalles.forEach(x => pm.expect(x).to.be.a(\"string\")); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Token inválido",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer token-invalido",
+                "type": "text"
+              }
+            ],
+            "url": "{{reportes_url}}/api/reportes/personas",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado esperado\", () => pm.expect(pm.response.code).to.be.oneOf([401]));",
+                  "pm.test(\"Error JSON uniforme, no PDF\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); pm.expect(pm.response.headers.has(\"Content-Disposition\")).to.eql(false); const body=pm.response.json(); pm.expect(body).to.have.all.keys(\"error\",\"detalles\"); pm.expect(body.error).to.be.a(\"string\"); pm.expect(body.detalles).to.be.an(\"array\"); body.detalles.forEach(x => pm.expect(x).to.be.a(\"string\")); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Casos manuales (no ejecutar en runner general)",
+          "item": [
+            {
+              "name": "Token vencido",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token_vencido}}",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{reportes_url}}/api/reportes/personas",
+                "description": "Configurar token_vencido con un JWT realmente expirado, nunca compartirlo."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado esperado\", () => pm.expect(pm.response.code).to.be.oneOf([401]));",
+                      "pm.test(\"Error JSON uniforme, no PDF\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); pm.expect(pm.response.headers.has(\"Content-Disposition\")).to.eql(false); const body=pm.response.json(); pm.expect(body).to.have.all.keys(\"error\",\"detalles\"); pm.expect(body.error).to.be.a(\"string\"); pm.expect(body.detalles).to.be.an(\"array\"); body.detalles.forEach(x => pm.expect(x).to.be.a(\"string\")); });"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "PDF vacío (solo ambiente de pruebas)",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{reportes_url}}/api/reportes/personas",
+                "description": "Preparar un entorno sin personas activas. Confirmar visualmente total 0 y mensaje; no borrar datos reales."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"200 PDF\", () => { pm.response.to.have.status(200); pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/pdf\"); });",
+                      "pm.test(\"Nombre del adjunto\", () => pm.expect(pm.response.headers.get(\"Content-Disposition\")).to.match(/^attachment; filename=\"reporte_personas_\\d{4}-\\d{2}-\\d{2}\\.pdf\"$/));",
+                      "pm.test(\"Firma PDF\", () => pm.expect(pm.response.text().slice(0,5)).to.eql(\"%PDF-\"));",
+                      "pm.test(\"Sin cache\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.include(\"no-store\"));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "Gestión indisponible (solo ambiente de pruebas)",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{reportes_url}}/api/reportes/personas",
+                "description": "Simular fallo o configurar temporalmente origen de prueba no disponible. Mantener reportes activo. Restaurar la configuración después."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado esperado\", () => pm.expect(pm.response.code).to.be.oneOf([502, 503]));",
+                      "pm.test(\"Error JSON uniforme, no PDF\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); pm.expect(pm.response.headers.has(\"Content-Disposition\")).to.eql(false); const body=pm.response.json(); pm.expect(body).to.have.all.keys(\"error\",\"detalles\"); pm.expect(body.error).to.be.a(\"string\"); pm.expect(body.detalles).to.be.an(\"array\"); body.detalles.forEach(x => pm.expect(x).to.be.a(\"string\")); });"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
