@@ -1,3 +1,4 @@
+import { HttpError } from "./utils/http-error.js";
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -15,7 +16,10 @@ const app = express();
 app.disable("x-powered-by");
 app.use(helmet());
 app.use(cors({
-  origin: env.corsOrigin === "*" ? "*" : env.corsOrigin.split(",").map((item) => item.trim()),
+  origin(origin, callback) {
+    if (!origin || env.corsOrigin.includes(origin)) return callback(null,true);
+    return callback(new HttpError(403,"Origen no permitido."));
+  },
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"]
 }));

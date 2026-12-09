@@ -16,5 +16,9 @@ export const env = {
   port: Number(process.env.PORT || process.env.LOCAL_PORT || 3000),
   databaseUrl: process.env.DATABASE_URL,
   jwtSecret: process.env.JWT_SECRET,
-  corsOrigin: process.env.CORS_ORIGIN || "*",
+  corsOrigin: (process.env.CORS_ORIGIN || "").split(",").map(x=>x.trim()).filter(Boolean),
+  timeZone: process.env.APP_TIME_ZONE || "America/Bogota",
 };
+
+new Intl.DateTimeFormat("en", {timeZone:env.timeZone});
+if(env.corsOrigin.includes("*")) throw new Error("CORS_ORIGIN requiere orígenes explícitos.");

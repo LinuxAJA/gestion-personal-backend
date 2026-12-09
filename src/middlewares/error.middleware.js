@@ -1,49 +1,54 @@
 import { HttpError } from "../utils/http-error.js";
 
 export function notFoundHandler(req, res, next) {
-  next(new HttpError(404, `Ruta no encontrada: ${req.method} ${req.originalUrl}`));
+  next(new HttpError(404, "Ruta no encontrada."));
 }
 
 export function errorHandler(error, req, res, next) {
   if (res.headersSent) return next(error);
-
-  // Errores conocidos de PostgreSQL.
-  if (error?.code === "23505") {
-    return res.status(409).json({
-      error: "Conflicto de integridad",
-      message: "Ya existe un registro con un valor que debe ser único."
-    });
+  let status = 500,
+    message = "Ocurrió un error interno en el servidor.",
+    detalles = [];
+  if (error instanceof HttpError) {
+    status = error.status;
+    message = error.message;
+    detalles = Array.isArray(error.details)
+      ? error.details.map((x) =>
+          typeof x === "string" ? x : String(x?.mensaje ?? "Dato inválido."),
+        )
+      : [];
+  } else if (["23505", "23503"].includes(error?.code)) {
+    status = 409;
+    message =
+      error.code === "23505"
+        ? "Ya existe un registro con un valor único."
+        : "La referencia no existe o tiene registros asociados.";
+  } else if (
+    ["23514", "22P02", "22007", "22008", "22001", "22003", "23502"].includes(
+      error?.code,
+    )
+  ) {
+    status = 400;
+    message = "Datos incompatibles con las restricciones de la base de datos.";
+  } else if (error?.type === "entity.parse.failed") {
+    status = 400;
+    message = "JSON mal formado.";
+  } else if (error?.type === "entity.too.large") {
+    status = 413;
+    message = "El cuerpo supera el límite permitido.";
+  } else if (
+    ["encoding.unsupported", "charset.unsupported"].includes(error?.type)
+  ) {
+    status = 415;
+    message = "Codificación no admitida.";
   }
-
-  if (error?.code === "23503") {
-    return res.status(409).json({
-      error: "Conflicto de integridad",
-      message: "La operación no puede realizarse porque existen registros relacionados o la referencia no existe."
-    });
-  }
-
-  if (error?.code === "23514" || error?.code === "22P02" || error?.code === "22007") {
-    return res.status(400).json({
-      error: "Datos inválidos",
-      message: "Uno o más valores no cumplen el formato o las restricciones de la base de datos."
-    });
-  }
-
-  const status = error instanceof HttpError ? error.status : 500;
-  const payload = {
-    error: status >= 500 ? "Error interno" : "Solicitud inválida",
-    message: status >= 500 ? "Ocurrió un error interno en el servidor." : error.message
-  };
-
-  if (error instanceof HttpError && error.details) payload.details = error.details;
-
   if (status >= 500) {
-    console.error({
-      message: error.message,
+    console.error("Error de gestión:", {
+      name: error.name,
       code: error.code,
-      stack: process.env.NODE_ENV === "development" ? error.stack : undefined
+      message: error.message,
+      stack: error.stack,
     });
   }
-
-  return res.status(status).json(payload);
+  return res.status(status).json({ error: message, detalles });
 }
