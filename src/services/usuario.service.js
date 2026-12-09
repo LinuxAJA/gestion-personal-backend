@@ -1,29 +1,38 @@
-
 import { usuarioRepository } from "../repositories/usuario.repository.js";
-import { calculateAge, validateBirthDate } from "../utils/age.js";
+import { calculateAge, validateBirthDate, civilToday } from "../utils/age.js";
 import { HttpError } from "../utils/http-error.js";
 
 export const usuarioService = {
-  list() {
-    return usuarioRepository.findAllActive();
+  async list() {
+    const today = civilToday();
+    return (await usuarioRepository.findAllActive()).map((u) => ({
+      ...u,
+      edad: calculateAge(u.fecha_nacimiento, today),
+    }));
   },
 
   async get(id) {
     const usuario = await usuarioRepository.findActiveById(id);
     if (!usuario) throw new HttpError(404, "Persona no encontrada.");
-    return usuario;
+    return { ...usuario, edad: calculateAge(usuario.fecha_nacimiento) };
   },
 
   async create(data) {
-    const fecha = validateBirthDate(data.fecha_nacimiento);
-    return usuarioRepository.create(data, calculateAge(fecha));
+    const today = civilToday();
+    const fecha = validateBirthDate(data.fecha_nacimiento, today);
+    return usuarioRepository.create(data, calculateAge(fecha, today));
   },
 
   async update(id, data) {
-    const fecha = validateBirthDate(data.fecha_nacimiento);
-    const updated = await usuarioRepository.update(id, data, calculateAge(fecha));
+    const today = civilToday();
+    const fecha = validateBirthDate(data.fecha_nacimiento, today);
+    const updated = await usuarioRepository.update(
+      id,
+      data,
+      calculateAge(fecha, today),
+    );
     if (!updated) throw new HttpError(404, "Persona activa no encontrada.");
-    return updated;
+    return { ...updated, edad: calculateAge(fecha, today) };
   },
 
   async remove(id) {
@@ -36,5 +45,5 @@ export const usuarioService = {
     if (!(await usuarioRepository.existsActive(id))) {
       throw new HttpError(404, "La persona no existe o está inactiva.");
     }
-  }
+  },
 };

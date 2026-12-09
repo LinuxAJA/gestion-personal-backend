@@ -27,8 +27,8 @@ export const perfilSocialRepository = {
     `;
   },
 
-  async create(data) {
-    const rows = await sql`
+  async create(data, tx=sql) {
+    const rows = await tx`
       INSERT INTO personal_management.perfil_social (
         red_social_id, usuario_id, url_perfil
       )
@@ -38,8 +38,8 @@ export const perfilSocialRepository = {
     return rows[0];
   },
 
-  async update(redSocialId, usuarioId, data) {
-    const rows = await sql`
+  async update(redSocialId, usuarioId, data, tx=sql) {
+    const rows = await tx`
       UPDATE personal_management.perfil_social
       SET url_perfil = ${data.url_perfil}
       WHERE red_social_id = ${redSocialId}

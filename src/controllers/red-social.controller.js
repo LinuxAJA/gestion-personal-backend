@@ -1,3 +1,4 @@
+import { CommonModel } from "../models/common.model.js";
 import { redSocialService } from "../services/red-social.service.js";
 import { RedSocialModel } from "../models/red-social.model.js";
 
@@ -12,19 +13,13 @@ export const redSocialController = {
   },
 
   async update(req, res) {
-    const id = Number(req.params.id);
-    if (!Number.isInteger(id) || id < 1) {
-      return res.status(400).json({ message: "id debe ser un entero positivo." });
-    }
+    const id = CommonModel.idRuta(req.params.id, "id");
     const body = RedSocialModel.validarActualizar(req.body);
     res.json({ message: "Red social actualizada correctamente.", data: await redSocialService.update(id, body) });
   },
 
   async remove(req, res) {
-    const id = Number(req.params.id);
-    if (!Number.isInteger(id) || id < 1) {
-      return res.status(400).json({ message: "id debe ser un entero positivo." });
-    }
+    const id = CommonModel.idRuta(req.params.id, "id");
     res.json({ message: "Red social eliminada correctamente.", data: await redSocialService.remove(id) });
   }
 };

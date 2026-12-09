@@ -1,3 +1,4 @@
+import { CommonModel } from "../models/common.model.js";
 import { usuarioService } from "../services/usuario.service.js";
 import { UsuarioModel } from "../models/usuario.model.js";
 
@@ -7,7 +8,7 @@ export const usuarioController = {
   },
 
   async get(req, res) {
-    res.json({ data: await usuarioService.get(Number(req.params.id)) });
+    res.json({ data: await usuarioService.get(CommonModel.idRuta(req.params.id, "id")) });
   },
 
   async create(req, res) {
@@ -18,12 +19,12 @@ export const usuarioController = {
 
   async update(req, res) {
     const body = UsuarioModel.validarActualizar(req.body);
-    const data = await usuarioService.update(Number(req.params.id), body);
+    const data = await usuarioService.update(CommonModel.idRuta(req.params.id, "id"), body);
     res.json({ message: "Persona actualizada correctamente.", data });
   },
 
   async remove(req, res) {
-    const data = await usuarioService.remove(Number(req.params.id));
+    const data = await usuarioService.remove(CommonModel.idRuta(req.params.id, "id"));
     res.json({ message: "Persona desactivada correctamente.", data });
   }
 };

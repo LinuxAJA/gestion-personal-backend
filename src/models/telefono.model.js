@@ -1,4 +1,3 @@
-
 import { CommonModel } from "./common.model.js";
 
 const TIPOS_TELEFONO = [
@@ -9,55 +8,45 @@ const TIPOS_TELEFONO = [
 ];
 
 export class TelefonoModel {
-    static validarCrear(data) {
-        const errores = [];
-
-        const telefono = {
+    static validar(data, crear) {
+        CommonModel.validarBody(data);
+        const e = [];
+        const result = {
             numero_telefono: CommonModel.validarTexto(
                 data.numero_telefono,
                 "numero_telefono",
-                errores
+                e,
+                true,
+                30,
             ),
-
             tipo_telefono: CommonModel.validarTexto(
                 data.tipo_telefono,
                 "tipo_telefono",
-                errores
+                e,
+                true,
+                20,
             ),
-
-            usuario_id: CommonModel.validarId(
+        };
+        if (!TIPOS_TELEFONO.includes(result.tipo_telefono))
+            e.push("tipo_telefono: tipo no permitido.");
+        if (crear)
+            result.usuario_id = CommonModel.validarId(
                 data.usuario_id,
                 "usuario_id",
-                errores
-            )
-        };
-
-        if (
-            telefono.numero_telefono &&
-            telefono.numero_telefono.length > 32
-        ) {
-            errores.push({
-                campo: "numero_telefono",
-                mensaje: "El número no puede superar los 32 caracteres."
-            });
+                e,
+            );
+        else if (Object.hasOwn(data, "activo")) {
+            if (![0, 1].includes(data.activo))
+                e.push("activo: debe ser entero 0 o 1.");
+            else result.activo = data.activo;
         }
-
-        if (
-            telefono.tipo_telefono &&
-            !TIPOS_TELEFONO.includes(telefono.tipo_telefono)
-        ) {
-            errores.push({
-                campo: "tipo_telefono",
-                mensaje: "El tipo de teléfono no está permitido."
-            });
-        }
-
-        CommonModel.validarDatos(errores);
-
-        return telefono;
+        CommonModel.validarDatos(e);
+        return result;
     }
-
+    static validarCrear(data) {
+        return this.validar(data, true);
+    }
     static validarActualizar(data) {
-        return this.validarCrear(data);
+        return this.validar(data, false);
     }
 }

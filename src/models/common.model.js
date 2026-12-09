@@ -1,114 +1,68 @@
-
 import { HttpError } from "../utils/http-error.js";
-
+import { validateBirthDate } from "../utils/age.js";
 export class CommonModel {
     static validarDatos(errores) {
-        if (errores.length > 0) {
-            throw new HttpError(
-                400,
-                "Los datos enviados no son válidos.",
-                errores
-            );
-        }
+        if (errores.length)
+            throw new HttpError(400, "Los datos enviados no son válidos.", errores);
     }
-
-    static validarTexto(valor, campo, errores, obligatorio = true) {
-        if (valor === undefined || valor === null || valor === "") {
-            if (obligatorio) {
-                errores.push({
-                    campo,
-                    mensaje: `El campo ${campo} es obligatorio.`
-                });
-            }
-
-            return valor ?? null;
-        }
-
-        if (typeof valor !== "string" || !valor.trim()) {
-            errores.push({
-                campo,
-                mensaje: `El campo ${campo} debe contener texto válido.`
-            });
-
-            return valor;
-        }
-
-        return valor.trim();
+    static validarBody(data) {
+        if (!data || typeof data !== "object" || Array.isArray(data))
+            throw new HttpError(400, "Se requiere un objeto JSON.");
     }
-
+    static validarTexto(
+        valor,
+        campo,
+        errores,
+        obligatorio = true,
+        max = Infinity,
+    ) {
+        if (
+            !obligatorio &&
+            (valor == null || (typeof valor === "string" && !valor.trim()))
+        )
+            return null;
+        if (typeof valor !== "string" || !valor.trim() || valor.includes("\0")) {
+            errores.push(`${campo}: texto válido obligatorio.`);
+            return null;
+        }
+        const text = valor.trim();
+        if ([...text].length > max)
+            errores.push(`${campo}: máximo ${max} caracteres.`);
+        return text;
+    }
     static validarId(valor, campo, errores) {
-        const id = Number(valor);
-
-        if (!Number.isInteger(id) || id <= 0) {
-            errores.push({
-                campo,
-                mensaje: `El campo ${campo} debe ser un identificador válido.`
-            });
-        }
-
+        const id =
+            typeof valor === "number" ||
+                (typeof valor === "string" && /^[1-9][0-9]*$/.test(valor))
+                ? Number(valor)
+                : NaN;
+        if (!Number.isInteger(id) || id < 1 || id > 2147483647)
+            errores.push(`${campo}: identificador entero positivo inválido.`);
         return id;
     }
-
+    static idRuta(valor, campo = "id") {
+        const e = [];
+        const id = this.validarId(valor, campo, e);
+        this.validarDatos(e);
+        return id;
+    }
     static validarUrl(valor, campo, errores) {
-        const url = this.validarTexto(valor, campo, errores);
-
+        const url = this.validarTexto(valor, campo, errores, true, 255);
         if (url) {
             try {
-                const parsed = new URL(url);
-
-                if (!["http:", "https:"].includes(parsed.protocol)) {
-                    throw new Error();
-                }
+                if (!["http:", "https:"].includes(new URL(url).protocol)) throw Error();
             } catch {
-                errores.push({
-                    campo,
-                    mensaje: `El campo ${campo} debe ser una URL válida.`
-                });
+                errores.push(`${campo}: URL HTTP(S) inválida.`);
             }
         }
-
         return url;
     }
-
     static validarFechaNacimiento(valor, campo, errores) {
-        const fecha = this.validarTexto(valor, campo, errores);
-
-        if (!fecha) return fecha;
-
-        const formatoValido = /^\d{4}-\d{2}-\d{2}$/.test(fecha);
-
-        if (!formatoValido) {
-            errores.push({
-                campo,
-                mensaje: "La fecha debe tener el formato YYYY-MM-DD."
-            });
-
-            return fecha;
+        try {
+            return validateBirthDate(valor);
+        } catch (e) {
+            errores.push(`${campo}: ${e.message}`);
+            return null;
         }
-
-        const fechaDate = new Date(`${fecha}T00:00:00.000Z`);
-
-        if (
-            Number.isNaN(fechaDate.getTime()) ||
-            fechaDate.toISOString().slice(0, 10) !== fecha
-        ) {
-            errores.push({
-                campo,
-                mensaje: "La fecha de nacimiento no es válida."
-            });
-
-            return fecha;
-        }
-
-        const hoy = new Date().toISOString().slice(0, 10);
-
-        if (fecha > hoy) {
-            errores.push({
-                campo,
-                mensaje: "La fecha de nacimiento no puede ser futura."
-            });
-        }
-
-        return fecha;
     }
 }

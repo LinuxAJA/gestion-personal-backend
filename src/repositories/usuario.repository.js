@@ -5,8 +5,7 @@ export const usuarioRepository = {
     return sql`
       SELECT
         id, primer_nombre, segundo_nombre, primer_apellido, segundo_apellido,
-        fecha_nacimiento,
-        EXTRACT(YEAR FROM age(CURRENT_DATE, fecha_nacimiento))::int AS edad,
+        to_char(fecha_nacimiento, 'YYYY-MM-DD') AS fecha_nacimiento,
         ciudad_domicilio, estado
       FROM personal_management.usuario
       WHERE estado = 1
@@ -18,8 +17,7 @@ export const usuarioRepository = {
     const rows = await sql`
       SELECT
         u.id, u.primer_nombre, u.segundo_nombre, u.primer_apellido,
-        u.segundo_apellido, u.fecha_nacimiento,
-        EXTRACT(YEAR FROM age(CURRENT_DATE, u.fecha_nacimiento))::int AS edad,
+        u.segundo_apellido, to_char(u.fecha_nacimiento, 'YYYY-MM-DD') AS fecha_nacimiento,
         u.ciudad_domicilio, u.estado,
         COALESCE(
           (
@@ -82,7 +80,7 @@ export const usuarioRepository = {
       )
       RETURNING
         id, primer_nombre, segundo_nombre, primer_apellido, segundo_apellido,
-        fecha_nacimiento, edad, ciudad_domicilio, estado
+        to_char(fecha_nacimiento, 'YYYY-MM-DD') AS fecha_nacimiento, edad, ciudad_domicilio, estado
     `;
     return rows[0];
   },
@@ -101,8 +99,7 @@ export const usuarioRepository = {
       WHERE id = ${id} AND estado = 1
       RETURNING
         id, primer_nombre, segundo_nombre, primer_apellido, segundo_apellido,
-        fecha_nacimiento,
-        EXTRACT(YEAR FROM age(CURRENT_DATE, fecha_nacimiento))::int AS edad,
+        to_char(fecha_nacimiento, 'YYYY-MM-DD') AS fecha_nacimiento,
         ciudad_domicilio, estado
     `;
     return rows[0] ?? null;

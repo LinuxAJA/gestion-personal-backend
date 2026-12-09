@@ -1,8 +1,8 @@
-
 import { CommonModel } from "./common.model.js";
 
 export class PerfilSocialModel {
     static validarCrear(data) {
+        CommonModel.validarBody(data);
         const errores = [];
 
         const perfil = {
@@ -31,6 +31,10 @@ export class PerfilSocialModel {
     }
 
     static validarActualizar(data) {
-        return this.validarCrear(data);
+        CommonModel.validarBody(data);
+        const errores = [];
+        const url_perfil = CommonModel.validarUrl(data.url_perfil, "url_perfil", errores);
+        CommonModel.validarDatos(errores);
+        return { url_perfil };
     }
 }

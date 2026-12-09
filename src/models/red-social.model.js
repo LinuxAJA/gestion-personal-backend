@@ -1,15 +1,15 @@
-
 import { CommonModel } from "./common.model.js";
 
 export class RedSocialModel {
     static validarCrear(data) {
+        CommonModel.validarBody(data);
         const errores = [];
 
         const redSocial = {
             nombre: CommonModel.validarTexto(
                 data.nombre,
                 "nombre",
-                errores
+                errores, true, 80
             ),
 
             url: CommonModel.validarUrl(

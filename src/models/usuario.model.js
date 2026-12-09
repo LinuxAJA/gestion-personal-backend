@@ -1,35 +1,35 @@
-
 import { CommonModel } from "./common.model.js";
 
 export class UsuarioModel {
     static validarCrear(data) {
+        CommonModel.validarBody(data);
         const errores = [];
 
         const usuario = {
             primer_nombre: CommonModel.validarTexto(
                 data.primer_nombre,
                 "primer_nombre",
-                errores
+                errores, true, 60
             ),
 
             segundo_nombre: CommonModel.validarTexto(
                 data.segundo_nombre,
                 "segundo_nombre",
                 errores,
-                false
+                false, 60
             ),
 
             primer_apellido: CommonModel.validarTexto(
                 data.primer_apellido,
                 "primer_apellido",
-                errores
+                errores, true, 60
             ),
 
             segundo_apellido: CommonModel.validarTexto(
                 data.segundo_apellido,
                 "segundo_apellido",
                 errores,
-                false
+                false, 60
             ),
 
             fecha_nacimiento: CommonModel.validarFechaNacimiento(
@@ -41,7 +41,7 @@ export class UsuarioModel {
             ciudad_domicilio: CommonModel.validarTexto(
                 data.ciudad_domicilio,
                 "ciudad_domicilio",
-                errores
+                errores, true, 100
             )
         };
 

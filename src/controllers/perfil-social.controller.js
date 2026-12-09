@@ -1,10 +1,6 @@
+import { CommonModel } from "../models/common.model.js";
 import { perfilSocialService } from "../services/perfil-social.service.js";
 import {PerfilSocialModel} from "../models/perfil-social.model.js";
-
-function positiveId(value) {
-  const id = Number(value);
-  return Number.isInteger(id) && id > 0 ? id : null;
-}
 
 export const perfilSocialController = {
   async list(req, res) {
@@ -12,8 +8,7 @@ export const perfilSocialController = {
   },
 
   async listByUsuario(req, res) {
-    const usuarioId = positiveId(req.params.usuarioId);
-    if (!usuarioId) return res.status(400).json({ message: "usuarioId debe ser un entero positivo." });
+    const usuarioId = CommonModel.idRuta(req.params.usuarioId, "usuarioId");
     res.json({ data: await perfilSocialService.listByUsuario(usuarioId) });
   },
 
@@ -24,11 +19,8 @@ export const perfilSocialController = {
   },
 
   async update(req, res) {
-    const redSocialId = positiveId(req.params.redSocialId);
-    const usuarioId = positiveId(req.params.usuarioId);
-    if (!redSocialId || !usuarioId) {
-      return res.status(400).json({ message: "Los identificadores deben ser enteros positivos." });
-    }
+    const redSocialId = CommonModel.idRuta(req.params.redSocialId, "redSocialId");
+    const usuarioId = CommonModel.idRuta(req.params.usuarioId, "usuarioId");
     const body = PerfilSocialModel.validarActualizar(req.body);
     res.json({
       message: "Perfil social actualizado correctamente.",
@@ -37,11 +29,8 @@ export const perfilSocialController = {
   },
 
   async remove(req, res) {
-    const redSocialId = positiveId(req.params.redSocialId);
-    const usuarioId = positiveId(req.params.usuarioId);
-    if (!redSocialId || !usuarioId) {
-      return res.status(400).json({ message: "Los identificadores deben ser enteros positivos." });
-    }
+    const redSocialId = CommonModel.idRuta(req.params.redSocialId, "redSocialId");
+    const usuarioId = CommonModel.idRuta(req.params.usuarioId, "usuarioId");
     res.json({
       message: "Perfil social eliminado correctamente.",
       data: await perfilSocialService.remove(redSocialId, usuarioId)
